@@ -417,7 +417,7 @@ CATALOG_DEFAULTS: dict[str, dict[str, Any]] = {
             "hint": "Override usage.runtime_hours_per_month for non-24/7 instances.",
         },
     },
-    "vertex": {
+    "vertex_ai": {
         "machine_type": {
             "value": "n1-standard-2",
             "unit": None,
@@ -436,7 +436,7 @@ CATALOG_DEFAULTS: dict[str, dict[str, Any]] = {
             ),
         },
     },
-    "artifact": {
+    "artifact_registry": {
         "storage_gb": {
             "value": 10.0,
             "unit": "GB",
