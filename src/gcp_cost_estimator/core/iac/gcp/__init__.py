@@ -52,6 +52,7 @@ from gcp_cost_estimator.core.iac.gcp.storage_ai import (
     parse_artifact_registry_repository,
     parse_filestore_instance,
     parse_vertex_ai_endpoint,
+    parse_vertex_ai_reasoning_engine,
 )
 from gcp_cost_estimator.core.model import Resource
 
@@ -94,5 +95,6 @@ RESOURCE_TYPE_MAP: dict[str, ParserFunc] = {
     "google_dataproc_serverless_batch": parse_dataproc_serverless_batch,
     "google_filestore_instance": parse_filestore_instance,
     "google_vertex_ai_endpoint": parse_vertex_ai_endpoint,
+    "google_vertex_ai_reasoning_engine": parse_vertex_ai_reasoning_engine,
     "google_artifact_registry_repository": parse_artifact_registry_repository,
 }
