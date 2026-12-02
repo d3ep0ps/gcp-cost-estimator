@@ -142,9 +142,7 @@ def test_coverage_matches_sku_mapper_dispatch() -> None:
     from gcp_cost_estimator.core.pricing.gcp.mapper import GcpSkuMapper
 
     coverage_pairs = {
-        (svc, kind)
-        for svc, info in CATALOG_COVERAGE["services"].items()
-        for kind in info["kinds"]
+        (svc, kind) for svc, info in CATALOG_COVERAGE["services"].items() for kind in info["kinds"]
     }
     dispatch_pairs = set(GcpSkuMapper._DISPATCH.keys())
     assert coverage_pairs == dispatch_pairs

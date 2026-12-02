@@ -28,6 +28,7 @@ def populated_agent_engine_db(temp_db_path: str) -> str:
     update_cache(temp_db_path, "gcp", mock_skus, "2026-12-02T10:00:00Z")
     return temp_db_path
 
+
 # ==========================================
 # Validation & Normalisation Tests
 # ==========================================
