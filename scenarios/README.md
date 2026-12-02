@@ -38,6 +38,7 @@ Verify it is active:
 | 16 | BigQuery Dataset and Table | Dataset storage class, query scans, streaming |
 | 17 | Combined Tier 1 Stack | Integration across all 5 Tier 1 services |
 | 18 | Natural Language Description | Host-side NL extraction, validation, estimation |
+| 19 | Vertex AI Agent Engine (`europe-west4`) | Global Agent Platform SKUs, `deployment_spec` parsing, LLM unpriced note |
 | — | Advanced prompts (section at the bottom) | `compare_regions`, `what_if`, cost optimisation |
 
 ---
@@ -368,6 +369,27 @@ Verify it is active:
 - The LLM parses the English text and constructs a correct `ResourceModel` JSON payload.
 - Model is validated via `validate_resource_model`.
 - Total cost is calculated via `estimate_infrastructure` for the 5 services specified in the description.
+
+---
+
+## Scenario 19 — Vertex AI Agent Engine (`europe-west4`)
+
+**Path:** `scenarios/scenario_19_vertex_ai_agent_engine/`  
+**File:** [main.tf](scenarios/scenario_19_vertex_ai_agent_engine/main.tf)  
+**Goal:** Verify parsing and estimation of `google_vertex_ai_reasoning_engine` (Gemini Enterprise Agent Platform / Agent Runtime) in `europe-west4` using global Agent Platform SKUs.
+
+### LLM prompt
+> Parse and estimate the monthly cost of `scenarios/scenario_19_vertex_ai_agent_engine/`.
+
+### Expected results
+- **Resource:** `google_vertex_ai_reasoning_engine.support_agent` → `service="vertex_ai"`, `kind="vertex_ai_agent_engine"`, `region="europe-west4"`
+- **Extracted limits:** `1 vCPU`, `4.0 GiB` memory, `min_instances = 1` (defaults to `730` active hours/month and `1.0 GiB` storage)
+- **Line items (global Agent Platform SKUs):**
+  - Compute (`D4E0-46FF-A0E0`): 730 vCPU-h × \$0.085 = **\$62.05**
+  - Memory (`8184-BF16-D3F4`): 2,920 GiB-h × \$0.009 = **\$26.28**
+  - Storage (`1B9B-8D66-DD5E`): 1 GiB-mo × \$0.30 = **\$0.30**
+- **Monthly total:** **\$88.63/mo** (or **\$89.83/mo** if `storage_gib = 5`)
+- **Unpriced:** Explicitly reports that LLM inference tokens and Memory Bank embedding tokens are billed separately under their respective model SKUs.
 
 ---
 

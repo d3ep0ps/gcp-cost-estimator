@@ -54,6 +54,7 @@ This server does not contain an internal LLM or orchestrator agent. Instead, it 
 - **Google Kubernetes Engine (GKE):** Standard GKE clusters with cluster management fees and node pools decomposed dynamically into Compute Engine VMs and attached boot disks.
 - **Cloud SQL:** Enterprise and Enterprise Plus editions for PostgreSQL, MySQL, and SQL Server databases. Models custom/standard tiers, HA (regional/zonal), SSD/HDD storage, and backup storage.
 - **BigQuery:** Datasets with active and long-term storage, query scan volume (on-demand), and legacy streaming inserts.
+- **Vertex AI:** Dedicated online prediction endpoints (`google_vertex_ai_endpoint`) and Vertex AI Agent Engine / Gemini Enterprise Agent Platform (`google_vertex_ai_reasoning_engine`) covering Compute, Memory, Storage, and operation-to-compute conversions (LLM/embedding tokens surfaced in `unpriced[]`).
 - **Attached Storage:** Boot disks and persistent volumes:
   - Standard Persistent Disks (`pd-standard` / `pd_persistent_disk`)
   - SSD Persistent Disks (`pd-ssd` / `ssd_persistent_disk`)

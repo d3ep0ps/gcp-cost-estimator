@@ -82,6 +82,7 @@ These five services dominate the bill for the vast majority of GCP customers.
 | Filestore | done | [filestore/pricing](https://cloud.google.com/filestore/pricing) | `google_filestore_instance` |
 | Persistent Disk (standalone) | done | [compute/all-pricing#disk](https://cloud.google.com/compute/all-pricing#disk) | `google_compute_disk` |
 | Vertex AI (inference endpoints) | done | [vertex-ai/pricing](https://cloud.google.com/vertex-ai/pricing) | `google_vertex_ai_endpoint` |
+| Vertex AI Agent Engine (Agent Platform) | done | [gemini-enterprise-agent-platform/pricing](https://cloud.google.com/gemini-enterprise-agent-platform/pricing) | `google_vertex_ai_reasoning_engine` |
 | Artifact Registry | done | [artifact-registry/pricing](https://cloud.google.com/artifact-registry/pricing) | `google_artifact_registry_repository` |
 
 ---
