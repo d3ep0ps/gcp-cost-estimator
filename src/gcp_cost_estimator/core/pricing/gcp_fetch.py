@@ -25,6 +25,7 @@ FALLBACK_GCP_SERVICES = {
     "Cloud Run": "152E-C115-5142",
     "Cloud Functions": "29E7-DA93-CA13",
     "App Engine": "7AF5-250D-495A",
+    "Vertex AI": "C7E2-9256-1C43",
 }
 
 
@@ -83,9 +84,20 @@ def refresh_pricing_cache(
         services_url = "https://cloudbilling.googleapis.com/v1/services"
         try:
             logger.info("Fetching complete services catalog from: %s", services_url)
-            response = local_client.get(services_url, params=params, headers=headers)
-            response.raise_for_status()
-            services_data = response.json().get("services", [])
+            services_data: list[dict[str, Any]] = []
+            services_page_token = ""
+            while True:
+                svc_params = params.copy()
+                svc_params["pageSize"] = 5000
+                if services_page_token:
+                    svc_params["pageToken"] = services_page_token
+                response = local_client.get(services_url, params=svc_params, headers=headers)
+                response.raise_for_status()
+                svc_payload = response.json()
+                services_data.extend(svc_payload.get("services", []))
+                services_page_token = svc_payload.get("nextPageToken", "")
+                if not services_page_token:
+                    break
             if services_data:
                 update_services_catalog(db_path, "gcp", services_data)
                 logger.info(

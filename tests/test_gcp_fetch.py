@@ -269,3 +269,212 @@ def test_refresh_failure_keeps_previous_snapshot(temp_db_path: str) -> None:
     price = get_cached_price(temp_db_path, "gcp", "SKU-OLD", "us-central1")
     assert price is not None
     assert price["unit_price"] == 0.5
+
+
+def test_refresh_paginates_services_catalog_with_next_page_token(temp_db_path: str) -> None:
+    """Verify /v1/services pagination discovers services beyond page 1 (e.g. Vertex AI)."""
+    conn = sqlite3.connect(temp_db_path)
+    init_db(conn)
+    conn.close()
+
+    service_calls: list[dict[str, Any]] = []
+    sku_urls: list[str] = []
+
+    class PaginatedServicesClient:
+        def get(self, url: str, params: Any = None, **_: Any) -> MockResponse:
+            params_dict = dict(params or {})
+            if url == "https://cloudbilling.googleapis.com/v1/services":
+                service_calls.append(params_dict)
+                if params_dict.get("pageToken") == "page-2":
+                    return MockResponse(
+                        {
+                            "services": [
+                                {
+                                    "displayName": "Vertex AI",
+                                    "serviceId": "C7E2-9256-1C43",
+                                    "name": "services/C7E2-9256-1C43",
+                                }
+                            ]
+                        }
+                    )
+                return MockResponse(
+                    {
+                        "services": [
+                            {
+                                "displayName": "Compute Engine",
+                                "serviceId": "6F81-5844-456A",
+                                "name": "services/6F81-5844-456A",
+                            }
+                        ],
+                        "nextPageToken": "page-2",
+                    }
+                )
+            sku_urls.append(url)
+            return MockResponse({"skus": []})
+
+        def close(self) -> None:
+            pass
+
+    client = PaginatedServicesClient()
+    result = refresh_pricing_cache(temp_db_path, force=True, client=client)
+    assert result["status"] == "refreshed"
+
+    assert len(service_calls) == 2
+    assert service_calls[0].get("pageSize") == 5000
+    assert service_calls[1].get("pageSize") == 5000
+    assert service_calls[1].get("pageToken") == "page-2"
+
+    conn = sqlite3.connect(temp_db_path)
+    rows = conn.execute(
+        "SELECT service_id, display_name FROM billing_services WHERE provider = 'gcp'"
+    ).fetchall()
+    conn.close()
+    assert ("C7E2-9256-1C43", "Vertex AI") in rows
+    assert "https://cloudbilling.googleapis.com/v1/services/C7E2-9256-1C43/skus" in sku_urls
+
+
+def test_refresh_caches_global_agent_platform_skus_and_skips_empty_tiered_rates(
+    temp_db_path: str,
+) -> None:
+    """Verify global Agent Platform SKUs are cached and legacy empty-rate SKUs are skipped."""
+    conn = sqlite3.connect(temp_db_path)
+    init_db(conn)
+    conn.close()
+
+    vertex_skus_payload = {
+        "skus": [
+            {
+                "skuId": "D4E0-46FF-A0E0",
+                "description": "Agent Platform Compute",
+                "category": {
+                    "serviceDisplayName": "Vertex AI",
+                    "resourceFamily": "ApplicationServices",
+                    "resourceGroup": "AiPlatform",
+                    "usageType": "OnDemand",
+                },
+                "serviceRegions": ["global"],
+                "pricingInfo": [
+                    {
+                        "pricingExpression": {
+                            "usageUnit": "h",
+                            "tieredRates": [
+                                {
+                                    "startUsageAmount": 0,
+                                    "unitPrice": {"units": "0", "nanos": 85000000},
+                                }
+                            ],
+                        }
+                    }
+                ],
+            },
+            {
+                "skuId": "8184-BF16-D3F4",
+                "description": "Agent Platform Memory",
+                "category": {
+                    "serviceDisplayName": "Vertex AI",
+                    "resourceFamily": "ApplicationServices",
+                    "resourceGroup": "AiPlatform",
+                    "usageType": "OnDemand",
+                },
+                "serviceRegions": ["global"],
+                "pricingInfo": [
+                    {
+                        "pricingExpression": {
+                            "usageUnit": "GiBy.h",
+                            "tieredRates": [
+                                {
+                                    "startUsageAmount": 0,
+                                    "unitPrice": {"units": "0", "nanos": 9000000},
+                                }
+                            ],
+                        }
+                    }
+                ],
+            },
+            {
+                "skuId": "1B9B-8D66-DD5E",
+                "description": "Agent Platform Storage",
+                "category": {
+                    "serviceDisplayName": "Vertex AI",
+                    "resourceFamily": "ApplicationServices",
+                    "resourceGroup": "AiPlatform",
+                    "usageType": "OnDemand",
+                },
+                "serviceRegions": ["global"],
+                "pricingInfo": [
+                    {
+                        "pricingExpression": {
+                            "usageUnit": "GiBy.mo",
+                            "tieredRates": [
+                                {
+                                    "startUsageAmount": 0,
+                                    "unitPrice": {"units": "0", "nanos": 300000000},
+                                }
+                            ],
+                        }
+                    }
+                ],
+            },
+            {
+                "skuId": "B46C-7A99-5B18",
+                "description": "Agent Platform Compute",
+                "category": {
+                    "serviceDisplayName": "Vertex AI",
+                    "resourceFamily": "ApplicationServices",
+                    "resourceGroup": "AiPlatform",
+                    "usageType": "OnDemand",
+                },
+                "serviceRegions": ["global"],
+                "pricingInfo": [
+                    {
+                        "pricingExpression": {
+                            "usageUnit": "h",
+                            "tieredRates": [],
+                        }
+                    }
+                ],
+            },
+        ]
+    }
+
+    class VertexSkusClient:
+        def get(self, url: str, **_: Any) -> MockResponse:
+            if url == "https://cloudbilling.googleapis.com/v1/services":
+                return MockResponse(
+                    {
+                        "services": [
+                            {
+                                "displayName": "Vertex AI",
+                                "serviceId": "C7E2-9256-1C43",
+                                "name": "services/C7E2-9256-1C43",
+                            }
+                        ]
+                    }
+                )
+            if url == "https://cloudbilling.googleapis.com/v1/services/C7E2-9256-1C43/skus":
+                return MockResponse(vertex_skus_payload)
+            return MockResponse({"skus": []})
+
+        def close(self) -> None:
+            pass
+
+    result = refresh_pricing_cache(temp_db_path, force=True, client=VertexSkusClient())
+    assert result["status"] == "refreshed"
+    assert result["sku_count"] == 3
+
+    compute = get_cached_price(temp_db_path, "gcp", "D4E0-46FF-A0E0", "global")
+    assert compute is not None
+    assert compute["unit"] == "h"
+    assert compute["unit_price"] == pytest.approx(0.085, abs=1e-9)
+
+    memory = get_cached_price(temp_db_path, "gcp", "8184-BF16-D3F4", "global")
+    assert memory is not None
+    assert memory["unit"] == "GiBy.h"
+    assert memory["unit_price"] == pytest.approx(0.009, abs=1e-9)
+
+    storage = get_cached_price(temp_db_path, "gcp", "1B9B-8D66-DD5E", "global")
+    assert storage is not None
+    assert storage["unit"] == "GiBy.mo"
+    assert storage["unit_price"] == pytest.approx(0.30, abs=1e-9)
+
+    assert get_cached_price(temp_db_path, "gcp", "B46C-7A99-5B18", "global") is None
