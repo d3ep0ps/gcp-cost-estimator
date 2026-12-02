@@ -1,0 +1,42 @@
+[
+  {
+    "provider": "gcp",
+    "sku_id": "METADATA-CITATION",
+    "service": "metadata",
+    "region": "global",
+    "description": "Citations: URL https://cloud.google.com/gemini-enterprise-agent-platform/pricing Verified: 2026-12-02",
+    "unit": "none",
+    "unit_price": 0.0,
+    "sku_group": "Metadata"
+  },
+  {
+    "provider": "gcp",
+    "sku_id": "D4E0-46FF-A0E0",
+    "service": "vertex ai",
+    "region": "global",
+    "description": "Agent Platform Compute",
+    "unit": "h",
+    "unit_price": 0.085,
+    "sku_group": "AiPlatform"
+  },
+  {
+    "provider": "gcp",
+    "sku_id": "8184-BF16-D3F4",
+    "service": "vertex ai",
+    "region": "global",
+    "description": "Agent Platform Memory",
+    "unit": "GiBy.h",
+    "unit_price": 0.009,
+    "sku_group": "AiPlatform"
+  },
+  {
+    "provider": "gcp",
+    "sku_id": "1B9B-8D66-DD5E",
+    "service": "vertex ai",
+    "region": "global",
+    "description": "Agent Platform Storage",
+    "unit": "GiBy.mo",
+    "unit_price": 0.3,
+    "sku_group": "AiPlatform"
+  }
+]

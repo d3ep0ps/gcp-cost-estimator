@@ -41,7 +41,10 @@ from gcp_cost_estimator.core.pricing.gcp.serverless import (
 from gcp_cost_estimator.core.pricing.gcp.spanner import map_spanner_instance
 from gcp_cost_estimator.core.pricing.gcp.sql import map_cloud_sql
 from gcp_cost_estimator.core.pricing.gcp.storage import map_gcs_bucket
-from gcp_cost_estimator.core.pricing.gcp.vertex_ai import map_vertex_ai_endpoint
+from gcp_cost_estimator.core.pricing.gcp.vertex_ai import (
+    map_vertex_ai_agent_engine,
+    map_vertex_ai_endpoint,
+)
 from gcp_cost_estimator.core.pricing.gcp.vpc import map_compute_address
 from gcp_cost_estimator.core.registries import SkuMapper, register_sku_mapper
 
@@ -164,6 +167,7 @@ class GcpSkuMapper(SkuMapper):
         ("alloydb", "alloydb_instance"): map_alloydb_instance,
         ("filestore", "filestore_instance"): map_filestore_instance,
         ("vertex_ai", "vertex_ai_endpoint"): map_vertex_ai_endpoint,
+        ("vertex_ai", "vertex_ai_agent_engine"): map_vertex_ai_agent_engine,
         ("artifact_registry", "artifact_registry_repository"): map_artifact_registry_repository,
     }
 

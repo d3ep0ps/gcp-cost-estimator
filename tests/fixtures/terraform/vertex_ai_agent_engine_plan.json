@@ -1,0 +1,44 @@
+{
+  "format_version": "1.0",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "google_vertex_ai_reasoning_engine.agent",
+          "type": "google_vertex_ai_reasoning_engine",
+          "name": "agent",
+          "provider_name": "registry.terraform.io/hashicorp/google",
+          "values": {
+            "display_name": "support-agent",
+            "region": "europe-west4",
+            "spec": [
+              {
+                "agent_framework": "google-adk",
+                "deployment_spec": [
+                  {
+                    "min_instances": 1,
+                    "max_instances": 4,
+                    "resource_limits": {
+                      "cpu": "2",
+                      "memory": "4Gi"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "address": "google_vertex_ai_reasoning_engine.minimal_agent",
+          "type": "google_vertex_ai_reasoning_engine",
+          "name": "minimal_agent",
+          "provider_name": "registry.terraform.io/hashicorp/google",
+          "values": {
+            "display_name": "minimal-agent",
+            "region": "us-central1"
+          }
+        }
+      ]
+    }
+  }
+}

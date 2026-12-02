@@ -128,21 +128,23 @@ CATALOG_COVERAGE: dict[str, Any] = {
             ),
         },
         "filestore": {
-            "kinds": ["google_filestore_instance"],
+            "kinds": ["filestore_instance"],
             "notes": (
                 "Provisioned capacity billing (per GiB-hour), standard and "
                 "high-scale tiers, basic HDD instance fees."
             ),
         },
-        "vertex": {
-            "kinds": ["google_vertex_ai_endpoint"],
+        "vertex_ai": {
+            "kinds": ["vertex_ai_endpoint", "vertex_ai_agent_engine"],
             "notes": (
-                "Dedicated online prediction endpoint node compute hours; "
-                "shared endpoints and traffic-dependent inference costs are unpriced."
+                "Dedicated online prediction endpoint node compute hours (shared endpoints "
+                "and traffic-dependent inference unpriced), plus Vertex AI Agent Engine "
+                "(Agent Platform Compute/Memory/Storage and operation-to-compute conversions; "
+                "LLM inference and Memory Bank embedding tokens billed separately)."
             ),
         },
-        "artifact": {
-            "kinds": ["google_artifact_registry_repository"],
+        "artifact_registry": {
+            "kinds": ["artifact_registry_repository"],
             "notes": (
                 "Storage billing with 0.5 GB/month free tier, and "
                 "cross-region egress data transfer; vulnerability scanning is unpriced."

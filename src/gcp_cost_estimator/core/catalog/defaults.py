@@ -417,7 +417,7 @@ CATALOG_DEFAULTS: dict[str, dict[str, Any]] = {
             "hint": "Override usage.runtime_hours_per_month for non-24/7 instances.",
         },
     },
-    "vertex": {
+    "vertex_ai": {
         "machine_type": {
             "value": "n1-standard-2",
             "unit": None,
@@ -435,8 +435,31 @@ CATALOG_DEFAULTS: dict[str, dict[str, Any]] = {
                 "Override usage.runtime_hours_per_month for dedicated endpoint active duration."
             ),
         },
+        "vcpu": {
+            "value": 1.0,
+            "unit": "vCPUs",
+            "hint": "Override attributes.vcpu for Agent Engine runtime compute.",
+        },
+        "memory_gib": {
+            "value": 4.0,
+            "unit": "GiB",
+            "hint": "Override attributes.memory_gib for Agent Engine runtime memory.",
+        },
+        "active_hours_per_month": {
+            "value": 100,
+            "unit": "hours",
+            "hint": (
+                "Override usage.active_hours_per_month (defaults to 100h serverless, "
+                "or 730h when min_instances >= 1)."
+            ),
+        },
+        "storage_gib": {
+            "value": 1.0,
+            "unit": "GiB",
+            "hint": "Override usage.storage_gib for Agent Engine session/memory storage.",
+        },
     },
-    "artifact": {
+    "artifact_registry": {
         "storage_gb": {
             "value": 10.0,
             "unit": "GB",

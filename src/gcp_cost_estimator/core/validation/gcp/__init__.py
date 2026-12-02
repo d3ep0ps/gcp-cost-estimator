@@ -32,8 +32,8 @@ from gcp_cost_estimator.core.validation.gcp.spanner import normalize_spanner, va
 from gcp_cost_estimator.core.validation.gcp.sql import normalize_sql, validate_sql
 from gcp_cost_estimator.core.validation.gcp.storage import normalize_storage, validate_storage
 from gcp_cost_estimator.core.validation.gcp.vertex_ai import (
-    normalize_vertex_ai_endpoint,
-    validate_vertex_ai_endpoint,
+    normalize_vertex_ai,
+    validate_vertex_ai,
 )
 from gcp_cost_estimator.core.validation.gcp.vpc import normalize_vpc, validate_vpc
 
@@ -60,7 +60,7 @@ VALIDATORS = {
     "armor": validate_armor,
     "pubsub": validate_pubsub,
     "filestore": validate_filestore,
-    "vertex_ai": validate_vertex_ai_endpoint,
+    "vertex_ai": validate_vertex_ai,
     "artifact_registry": validate_artifact_registry,
 }
 
@@ -87,6 +87,6 @@ NORMALIZERS = {
     "armor": normalize_armor,
     "pubsub": normalize_pubsub,
     "filestore": normalize_filestore,
-    "vertex_ai": normalize_vertex_ai_endpoint,
+    "vertex_ai": normalize_vertex_ai,
     "artifact_registry": normalize_artifact_registry,
 }

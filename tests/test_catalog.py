@@ -134,3 +134,43 @@ async def test_coverage_resource_contains_bigquery() -> None:
     assert "bigquery" in data["services"]
     bq = data["services"]["bigquery"]
     assert "bigquery_dataset" in bq["kinds"]
+
+
+def test_coverage_matches_sku_mapper_dispatch() -> None:
+    """Verify every (service, kind) in CATALOG_COVERAGE matches GcpSkuMapper._DISPATCH 1:1."""
+    from gcp_cost_estimator.core.catalog.coverage import CATALOG_COVERAGE
+    from gcp_cost_estimator.core.pricing.gcp.mapper import GcpSkuMapper
+
+    coverage_pairs = {
+        (svc, kind) for svc, info in CATALOG_COVERAGE["services"].items() for kind in info["kinds"]
+    }
+    dispatch_pairs = set(GcpSkuMapper._DISPATCH.keys())
+    assert coverage_pairs == dispatch_pairs
+
+
+def test_defaults_keys_match_sku_mapper_services() -> None:
+    """Verify every service key in CATALOG_DEFAULTS exists in GcpSkuMapper._DISPATCH."""
+    from gcp_cost_estimator.core.catalog.defaults import CATALOG_DEFAULTS
+    from gcp_cost_estimator.core.pricing.gcp.mapper import GcpSkuMapper
+
+    dispatch_services = {svc for svc, _ in GcpSkuMapper._DISPATCH}
+    assert set(CATALOG_DEFAULTS.keys()).issubset(dispatch_services)
+    assert "vertex_ai" in CATALOG_DEFAULTS
+    assert "artifact_registry" in CATALOG_DEFAULTS
+    assert "vertex" not in CATALOG_DEFAULTS
+    assert "artifact" not in CATALOG_DEFAULTS
+
+
+async def test_coverage_and_defaults_include_vertex_ai_agent_engine() -> None:
+    """Verify vertex_ai_agent_engine is exposed in catalog://coverage and catalog://defaults."""
+    cov_contents = await mcp.read_resource("catalog://coverage")
+    cov = json.loads(cov_contents[0].content)
+    assert "vertex_ai_agent_engine" in cov["services"]["vertex_ai"]["kinds"]
+
+    def_contents = await mcp.read_resource("catalog://defaults")
+    defaults = json.loads(def_contents[0].content)
+    vertex_defaults = defaults["vertex_ai"]
+    assert vertex_defaults["vcpu"]["value"] == 1.0
+    assert vertex_defaults["memory_gib"]["value"] == 4.0
+    assert vertex_defaults["active_hours_per_month"]["value"] == 100
+    assert vertex_defaults["storage_gib"]["value"] == 1.0
