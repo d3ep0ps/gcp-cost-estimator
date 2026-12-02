@@ -161,3 +161,18 @@ def test_defaults_keys_match_sku_mapper_services() -> None:
     assert "artifact_registry" in CATALOG_DEFAULTS
     assert "vertex" not in CATALOG_DEFAULTS
     assert "artifact" not in CATALOG_DEFAULTS
+
+
+async def test_coverage_and_defaults_include_vertex_ai_agent_engine() -> None:
+    """Verify vertex_ai_agent_engine is exposed in catalog://coverage and catalog://defaults."""
+    cov_contents = await mcp.read_resource("catalog://coverage")
+    cov = json.loads(cov_contents[0].content)
+    assert "vertex_ai_agent_engine" in cov["services"]["vertex_ai"]["kinds"]
+
+    def_contents = await mcp.read_resource("catalog://defaults")
+    defaults = json.loads(def_contents[0].content)
+    vertex_defaults = defaults["vertex_ai"]
+    assert vertex_defaults["vcpu"]["value"] == 1.0
+    assert vertex_defaults["memory_gib"]["value"] == 4.0
+    assert vertex_defaults["active_hours_per_month"]["value"] == 100
+    assert vertex_defaults["storage_gib"]["value"] == 1.0

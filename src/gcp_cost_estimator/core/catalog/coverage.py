@@ -135,10 +135,12 @@ CATALOG_COVERAGE: dict[str, Any] = {
             ),
         },
         "vertex_ai": {
-            "kinds": ["vertex_ai_endpoint"],
+            "kinds": ["vertex_ai_endpoint", "vertex_ai_agent_engine"],
             "notes": (
-                "Dedicated online prediction endpoint node compute hours; "
-                "shared endpoints and traffic-dependent inference costs are unpriced."
+                "Dedicated online prediction endpoint node compute hours (shared endpoints "
+                "and traffic-dependent inference unpriced), plus Vertex AI Agent Engine "
+                "(Agent Platform Compute/Memory/Storage and operation-to-compute conversions; "
+                "LLM inference and Memory Bank embedding tokens billed separately)."
             ),
         },
         "artifact_registry": {
